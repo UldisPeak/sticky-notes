@@ -1,0 +1,8 @@
+node_modules/
+
+# Electron writes these when the app is launched from a terminal
+*.log
+
+# Build output
+dist/
+out/

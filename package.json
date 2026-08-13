@@ -1,0 +1,15 @@
+{
+  "name": "sticky-notes",
+  "version": "1.0.0",
+  "description": "Always-on-top desktop sticky notes with global hotkeys, click-through mode and a timer",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "author": "PeakAI",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
