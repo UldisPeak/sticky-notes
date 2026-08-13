@@ -32,10 +32,18 @@
     display: flex;
     align-items: center;
     gap: 1px;
-    padding: 0 3px 0 6px;
+    padding: 0 3px 0 8px;
     background: rgba(0, 0, 0, .06);
     border-bottom: 1px solid rgba(0, 0, 0, .07);
   }
+  /* Sits left of the drag grip so it keeps the same spot on every note, clear
+     of the formatting cluster on the right. */
+  #add {
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(0, 0, 0, .45);
+  }
+  #add:hover { background: #2b6ee0; color: #fff; }
   .grip { flex: 1 1 auto; height: 100%; min-width: 4px; }
   header button {
     -webkit-app-region: no-drag;
@@ -235,6 +243,7 @@
 </head>
 <body>
   <header>
+    <button id="add" title="New note (Ctrl+Alt+M)">＋</button>
     <span class="grip"></span>
     <button id="bold" title="Bold (Ctrl+B)">B</button>
     <button id="format" title="Formatting &amp; highlight">Aa</button>
@@ -472,6 +481,8 @@
   });
 
   // ---- header buttons ------------------------------------------------------
+  $('add').onclick = () => window.api.send('note:new');
+
   $('pin').onclick = () => {
     const pinned = !state.pinned;
     $('pin').classList.toggle('on', pinned);

@@ -48,6 +48,25 @@ const ICON = path.join(__dirname, 'icon.ico');
 const storeFile = () => path.join(app.getPath('userData'), 'notes.json');
 const imagesDir = () => path.join(app.getPath('userData'), 'images');
 
+/*
+ * Global hotkeys. Change them here - the labels in help.html and README.md are
+ * the only other places they appear.
+ *
+ * IMPORTANT: Windows reports AltGr as Ctrl+Alt, and a global shortcut swallows
+ * the combo system-wide. So any Ctrl+Alt+<letter> we take is a letter the user
+ * can no longer type with AltGr, in ANY app. The Latvian layout puts its
+ * diacritics on AltGr + a c e g i k l n o r s u z - all of those are off
+ * limits. Safe letters: b d f h j m p q t v w x y.
+ */
+const HOTKEYS = {
+  newNote:     'CommandOrControl+Alt+M',   // "Make" - N would eat ņ
+  toggleHide:  'CommandOrControl+Alt+H',
+  clickThrough:'CommandOrControl+Alt+T',   // "Through" - C would eat č
+  toggleBar:   'CommandOrControl+Alt+B',
+  history:     'CommandOrControl+Alt+D',
+  help:        'CommandOrControl+Alt+/',
+};
+
 // Offered in the duration picker, in minutes.
 const DURATIONS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60, 90, 120];
 
@@ -529,7 +548,17 @@ ipcMain.on('note:delete', (event) => {
   if (win && !win.isDestroyed()) win.close();
 });
 
-ipcMain.on('note:new', () => createNote({}, { focus: true }));
+ipcMain.on('note:new', (event) => {
+  // Spawned from a note's own "+" button: cascade off that note and inherit its
+  // size, so "one more like this one" lands where you expect.
+  const { id, win } = senderNote(event);
+  if (id && win && !win.isDestroyed()) {
+    const b = win.getBounds();
+    return createNote({ x: b.x + 28, y: b.y + 28, width: b.width, height: b.height },
+      { focus: true });
+  }
+  return createNote({}, { focus: true });
+});
 
 // Custom resize: frameless windows only expose a couple of pixels of native
 // resize border, so the note renders its own grips and streams screen-space
@@ -777,18 +806,18 @@ if (!app.requestSingleInstanceLock()) {
     if (store.clickThrough) setClickThrough(true);
 
     const shortcuts = {
-      'CommandOrControl+Alt+N': () => createNote({}, { focus: true }),
-      'CommandOrControl+Alt+H': () => setNotesHidden(!notesHidden),
-      'CommandOrControl+Alt+C': () => setClickThrough(!clickThrough),
-      'CommandOrControl+Alt+B': () => {
+      [HOTKEYS.newNote]: () => createNote({}, { focus: true }),
+      [HOTKEYS.toggleHide]: () => setNotesHidden(!notesHidden),
+      [HOTKEYS.clickThrough]: () => setClickThrough(!clickThrough),
+      [HOTKEYS.toggleBar]: () => {
         if (!bar || bar.isDestroyed()) return;
         barHidden = !barHidden;
         if (barHidden) bar.hide();
         else { bar.show(); bar.focus(); }
       },
-      'CommandOrControl+Alt+/': toggleHelp,
+      [HOTKEYS.help]: toggleHelp,
       // Reachable even when the bar is collapsed or hidden.
-      'CommandOrControl+Alt+D': toggleHistory,
+      [HOTKEYS.history]: toggleHistory,
     };
     for (const [accel, fn] of Object.entries(shortcuts)) {
       if (!globalShortcut.register(accel, fn)) {

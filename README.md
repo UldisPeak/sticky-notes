@@ -24,12 +24,26 @@ base — everything is reachable from it or from a hotkey.
 
 | Hotkey | Action |
 | --- | --- |
-| `Ctrl+Alt+N` | New note |
+| `Ctrl+Alt+M` | New note ("make") |
 | `Ctrl+Alt+H` | Hide / show **all** notes |
-| `Ctrl+Alt+C` | Toggle click-through mode |
+| `Ctrl+Alt+T` | Toggle click-through mode ("through") |
 | `Ctrl+Alt+B` | Hide / show the control bar |
 | `Ctrl+Alt+D` | History — deleted notes, ready to restore |
 | `Ctrl+Alt+/` | Open / close the cheat sheet |
+
+### Why these letters (AltGr / Latvian keyboards)
+
+Windows reports **AltGr as Ctrl+Alt**, and a global shortcut swallows its combo
+system-wide — so every `Ctrl+Alt+<letter>` the app claims is a letter you can no longer
+type with AltGr *in any application*.
+
+The Latvian layout puts its diacritics on AltGr + `a c e g i k l n o r s u z`, so the
+hotkeys deliberately avoid all of them. **ā č ē ģ ī ķ ļ ņ š ū ž keep working.** (This is
+why new-note is `M` rather than the obvious `N`, which would have eaten **ņ**, and
+click-through is `T` rather than `C`, which would have eaten **č**.)
+
+Safe letters if you want to rebind: `b d f h j m p q t v w x y`. They're all in one
+`HOTKEYS` constant at the top of [main.js](main.js).
 
 **Forgot them?** Hit `Ctrl+Alt+/` or click **?** on the bar — a cheat sheet lists every
 hotkey, every note button and how the timers work. `Esc` closes it.
@@ -39,6 +53,8 @@ nothing — change the accelerators in the `shortcuts` map in [main.js](main.js)
 
 ## Notes
 
+- **New note from a note** — the `＋` at the top-left of every note. It cascades the new
+  note off that one and matches its size, so making a row of them is quick.
 - **Move** — drag the strip along the top of a note.
 - **Resize** — drag any edge, or the ribbed corner at the bottom-right.
 - **Bold** — the `B` button or `Ctrl+B`.
