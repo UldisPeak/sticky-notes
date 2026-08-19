@@ -8,8 +8,17 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 base = fso.GetParentFolderName(WScript.ScriptFullName)
 exe  = base & "\node_modules\electron\dist\electron.exe"
 
-' VS Code / some terminals export this; it would make Electron boot as plain Node.
-sh.Environment("Process").Item("ELECTRON_RUN_AS_NODE") = ""
+' VS Code and some terminals export ELECTRON_RUN_AS_NODE; inherited, it makes
+' Electron boot as plain Node and die on the first electron API call.
+'
+' It MUST be Remove, not `... = ""`. Assigning an empty string DEFINES the
+' variable as empty rather than deleting it, and Electron switches to node mode
+' on the variable merely being present - so the "" form creates the exact
+' problem it was meant to prevent, even on a machine that never had it set.
+' Remove raises an error when the variable is absent, hence the guard.
+On Error Resume Next
+sh.Environment("Process").Remove "ELECTRON_RUN_AS_NODE"
+On Error GoTo 0
 
 If Not fso.FileExists(exe) Then
   MsgBox "Electron is missing. Open a terminal in:" & vbCrLf & base & vbCrLf & vbCrLf & _

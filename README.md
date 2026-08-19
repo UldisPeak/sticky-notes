@@ -76,13 +76,13 @@ restored on the next launch.
 
 ## Click-through mode
 
-Toggle **🖱 Click‑thru** on the bar (or `Ctrl+Alt+C`). The notes stay fully visible on
+Toggle **🖱 Click‑thru** on the bar (or `Ctrl+Alt+T`). The notes stay fully visible on
 top of everything, but the mouse passes straight through them — you can click, scroll
 and drag in the app underneath as if the notes weren't there. This is the "read my
 notes while I work" mode, and it is deliberately separate from hiding: nothing
 disappears.
 
-The control bar stays clickable in this mode, so you always have a way back. `Ctrl+Alt+C`
+The control bar stays clickable in this mode, so you always have a way back. `Ctrl+Alt+T`
 also works from anywhere.
 
 ## Timers
@@ -98,7 +98,7 @@ Both work the same way:
 
 - Click the digits to type a duration — `7` means 7 minutes, `1:30` means 1 min 30 sec.
 - `5` / `15` / `25` are one-click presets that set **and** start the timer. On a note
-  these only appear once it's about 260 px wide — widen a narrow note to see them.
+  these only appear once it's about 285 px wide — widen a narrow note to see them.
 - `▶` / `❚❚` start and pause, `↺` resets to the last duration.
 
 Timers run off an absolute wall-clock deadline rather than a decrementing counter, so
@@ -111,8 +111,6 @@ its siblings. The bar timer flashes the taskbar entry instead.
 
 Shared timer logic lives in [timer-core.js](timer-core.js) so the bar and the notes
 can't drift apart.
-
-## Files
 
 ## The control bar
 
@@ -168,8 +166,22 @@ add one.
 
 ## Note on `ELECTRON_RUN_AS_NODE`
 
-VS Code (and some terminals) export this variable. If it is set, Electron boots as
-plain Node and `require('electron')` returns a path string instead of the API, so the
-app crashes on startup with `Cannot read properties of undefined`. Both launchers clear
-it. If you start the app by hand from a VS Code terminal, clear it yourself first:
+VS Code and some terminals export this variable. If Electron sees it, it boots as plain
+Node, `require('electron')` returns a path string instead of the API, and the app dies
+immediately. `main.js` now detects that and prints a clear message instead of a cryptic
+`Cannot read properties of undefined`.
+
+Both launchers clear it, but **how** matters, and it is an easy trap:
+
+```vbscript
+sh.Environment("Process").Item("ELECTRON_RUN_AS_NODE") = ""   ' WRONG - defines it as empty
+sh.Environment("Process").Remove "ELECTRON_RUN_AS_NODE"       ' right - deletes it
+```
+
+Assigning an empty string **creates** the variable rather than deleting it, and Electron
+switches to Node mode when the variable is merely *present*, whatever its value. The
+first form therefore breaks startup on machines that never had the variable set at all.
+(`.cmd` is different: there, `set "VAR="` really does delete.)
+
+If you start the app by hand from a VS Code terminal, clear it yourself first:
 `Remove-Item Env:\ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`.

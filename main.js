@@ -1,8 +1,23 @@
 'use strict';
 
+// With ELECTRON_RUN_AS_NODE set, Electron boots as plain Node and
+// require('electron') hands back a path string instead of the API - every call
+// below then dies with an unhelpful "Cannot read properties of undefined".
+// Fail loudly and say how to fix it.
+const electron = require('electron');
+if (typeof electron === 'string' || !electron.app) {
+  console.error(
+    '[sticky] Cannot start: Electron booted in Node mode.\n'
+    + '         ELECTRON_RUN_AS_NODE is set in this environment (VS Code exports it,\n'
+    + '         and a launcher that sets it to "" rather than deleting it counts as set).\n'
+    + '         Clear it, then relaunch.',
+  );
+  process.exit(1);
+}
+
 const {
   app, BrowserWindow, globalShortcut, ipcMain, screen, Notification, Menu, dialog,
-} = require('electron');
+} = electron;
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -799,7 +814,7 @@ if (!app.requestSingleInstanceLock()) {
       store.notes.forEach((n) => createNote(n));
     } else {
       createNote({
-        text: 'Welcome 👋\n\nForgot a hotkey? Press Ctrl+Alt+/ or click ? on the bar.\n\nCtrl+Alt+N  new note\nCtrl+Alt+H  hide / show all\nCtrl+Alt+C  click-through\nCtrl+Alt+B  show this bar\n\nDrag the top strip to move.\nDrag any edge or the corner to resize.\n⏱ gives this note its own timer.',
+        text: 'Welcome 👋\n\nForgot a hotkey? Press Ctrl+Alt+/ or click ? on the bar.\n\nCtrl+Alt+M  new note\nCtrl+Alt+H  hide / show all\nCtrl+Alt+T  click-through\nCtrl+Alt+B  show this bar\nCtrl+Alt+D  history (restore deleted)\n\nDrag the top strip to move.\nDrag any edge or the corner to resize.\n⏱ gives this note its own timer.\n＋ makes another note.',
       });
     }
 
